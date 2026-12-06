@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naslag · Modules en diepte</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="reference">
+<main>
+
+<p class="kicker">Clean software design · Naslag</p>
+<h1>Modules en diepte</h1>
+<p class="meta">Uit <a href="../lessons/0001-diepe-modules.html">Les 1 · Diepe modules</a> · Bron: Ousterhout, <a href="https://web.stanford.edu/~ouster/cgi-bin/cs190-spring16/lecture.php?topic=modularDesign">CS190 Modular Design</a> en <a href="https://web.stanford.edu/~ouster/cgi-bin/book.php"><em>A Philosophy of Software Design</em></a> hfst. 4 en 7</p>
+
+<div class="ref-grid">
+<div>
+<h2>Begrippen</h2>
+<dl class="terms">
+  <dt>Module</dt>
+  <dd>Alles met een interface en een implementatie: functie, class, bestand, project.</dd>
+  <dt>Interface</dt>
+  <dd>Alles wat een aanroeper moet weten om de module correct te gebruiken. <em>Formeel</em>: signatures, publieke velden. <em>Informeel</em>: neveneffecten, volgorde, betekenis van foutwaarden.</dd>
+  <dt>Implementatie</dt>
+  <dd>De code die de beloftes van de interface waarmaakt.</dd>
+  <dt>Diep</dt>
+  <dd>Veel functionaliteit achter een kleine interface.</dd>
+  <dt>Ondiep</dt>
+  <dd>Interface bijna zo groot als wat erachter zit.</dd>
+  <dt>Pass-through method</dt>
+  <dd>Methode die alleen haar argumenten doorgeeft aan een andere methode met (bijna) dezelfde signature.</dd>
+</dl>
+</div>
+
+<div>
+<h2>Het beeld</h2>
+<div class="module-diagram">
+  <figure class="module" style="--w: 35%; --h: 7rem;">
+    <div class="iface">interface</div>
+    <div class="impl">implementatie</div>
+    <figcaption>Diep</figcaption>
+  </figure>
+  <figure class="module" style="--w: 65%; --h: 1.6rem;">
+    <div class="iface">interface</div>
+    <div class="impl">impl.</div>
+    <figcaption>Ondiep</figcaption>
+  </figure>
+</div>
+<p>Doel: maximaliseer <em>functionaliteit / interfacecomplexiteit</em>.</p>
+
+<h2>Voorbeelden</h2>
+<table>
+  <tr><th>Diep</th><th>Ondiep</th></tr>
+  <tr><td>Unix <code>open read write lseek close</code></td><td>Java I/O: zelf streams stapelen</td></tr>
+  <tr><td><code>HighScores.submit(name, score)</code></td><td>Wrapper om een <code>list</code></td></tr>
+  <tr><td>Service die echt beslist of combineert</td><td><code>CustomerService</code> die alleen doorgeeft</td></tr>
+</table>
+</div>
+</div>
+
+<h2>De verwijdertest</h2>
+<p>Haal de module in gedachten weg. <strong>Verdwijnt de complexiteit mee</strong>: doorgeefluik. <strong>Komt ze terug bij elke aanroeper</strong>: de module verdient haar plek.</p>
+
+<h2>Vragen bij het ontwerpen van een interface</h2>
+<ul>
+  <li>Kan het met minder methodes?</li>
+  <li>Kunnen de parameters simpeler?</li>
+  <li>Kan ik meer complexiteit naar binnen halen, zodat de aanroeper het niet hoeft te weten?</li>
+  <li>Voegt deze laag iets toe, of geeft hij alleen door?</li>
+</ul>
+
+</main>
+</body>
+</html>

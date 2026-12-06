@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les 1 · Diepe modules</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+
+<p class="kicker">Clean software design · Les 1</p>
+<h1>Diepe modules</h1>
+<p class="subtitle">Veel werk achter een kleine voordeur</p>
+<p class="meta">± 15 minuten · Naslag: <a href="../reference/modules-en-diepte.html">Modules en diepte</a></p>
+
+<div class="callout mission">
+  <span class="callout-title">Waarom dit voor viiz.nl telt</span>
+  Bij de overstap van VB naar C# Blazor ga je tientallen nieuwe classes, services en componenten maken. Clean Architecture vertelt je in welke <em>laag</em> iets hoort.<span class="sidenote">Microsoft beschrijft die lagen (Application Core, Infrastructure, UI) in <a href="https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures">Common web application architectures</a>. Dat komt in een latere les.</span> Maar per class blijft de vraag: <strong>verdient dit ding zijn plek, of maakt het de code alleen groter?</strong> Deze les geeft je een meetlat om dat te beoordelen.
+</div>
+
+<h2>Een module is een interface plus een implementatie</h2>
+
+<p>Een <strong>module</strong> is alles met een buitenkant en een binnenkant: een functie, een class, een bestand, een heel project. John Ousterhout (Stanford) splitst elke module in twee delen:<span class="sidenote">Bron: Ousterhout, <a href="https://web.stanford.edu/~ouster/cgi-bin/cs190-spring16/lecture.php?topic=modularDesign">CS190 lecture notes: Modular Design</a>.</span></p>
+
+<blockquote>
+  <strong>Interface</strong>: “anything about that module that must be known to other modules.”<br>
+  <strong>Implementation</strong>: “code that enforces the promises made by the interface.”
+  <cite>John Ousterhout, CS190 Modular Design</cite>
+</blockquote>
+
+<p>Let op het woord <em>anything</em>. De interface is meer dan de functienamen en parameters. Ousterhout onderscheidt een <strong>formeel</strong> deel (signatures, publieke variabelen) en een <strong>informeel</strong> deel: neveneffecten, volgorde-afspraken, wat een foutwaarde betekent.</p>
+
+<p>Je kent dit al uit C. De <code>.h</code>-file is de formele interface van <code>read()</code>. Maar dat <code>read()</code> <code>-1</code> teruggeeft en <code>errno</code> zet, of dat je na <code>open()</code> ook <code>close()</code> moet aanroepen, staat in de man page. Dat hoort óók bij de interface: de aanroeper moet het weten.</p>
+
+<h2>Diep en ondiep</h2>
+
+<p>Denk aan een koffiemachine. Een goede heeft één knop: <em>cappuccino</em>. Achter die knop gebeurt van alles: bonen malen, water op druk, melk opschuimen. Een slechte machine heeft twaalf knoppen, één per stap, en je moet ze zelf in de juiste volgorde indrukken. Dan kun je net zo goed zelf koffie zetten.</p>
+
+<p>Dat is het verschil tussen een <strong>diepe</strong> en een <strong>ondiepe</strong> module. Teken een module als rechthoek: de breedte bovenaan is de interface (wat de aanroeper moet leren), de hoogte is de functionaliteit die erachter verborgen zit.<span class="sidenote">Dit beeld komt uit hoofdstuk 4 van Ousterhouts boek, <em>Modules Should Be Deep</em>. In zijn oudere colleges heten ze nog <em>thick</em> en <em>thin</em>.</span></p>
+
+<div class="module-diagram">
+  <figure class="module" style="--w: 28%; --h: 9rem;">
+    <div class="iface">kleine interface</div>
+    <div class="impl">veel verborgen werk</div>
+    <figcaption>Diep: weinig leren, veel krijgen</figcaption>
+  </figure>
+  <figure class="module" style="--w: 60%; --h: 2rem;">
+    <div class="iface">grote interface</div>
+    <div class="impl">dun laagje</div>
+    <figcaption>Ondiep: veel leren, weinig krijgen</figcaption>
+  </figure>
+</div>
+
+<p>Ousterhouts doel is dan ook: maximaliseer <em>functionaliteit gedeeld door interfacecomplexiteit</em>.<span class="sidenote">Zijn letterlijke formulering: “maximize functionality/(interface complexity)”.</span></p>
+
+<h3>Het schoolvoorbeeld: Unix-bestands-I/O</h3>
+
+<p>Vijf calls: <code>open</code>, <code>read</code>, <code>write</code>, <code>lseek</code>, <code>close</code>. Daarachter zitten bestandssystemen, caching en device drivers. Ousterhout noemt het zijn goede voorbeeld: dezelfde calls werken voor een bestand, een terminal of een apparaat. Hij koos bewust geen <code>open_file</code> en <code>open_device</code>: “just ‘open’”. Java’s I/O-library noemt hij juist een slecht voorbeeld: om één bestand te lezen stapel je zelf meerdere stream-classes op elkaar.</p>
+
+<h3>Een ondiepe module in Python</h3>
+
+<div class="side-by-side">
+<pre><code><span class="label">Ondiep: de aanroeper doet nog alles</span>class ScoreList:
+    def __init__(self) -> None:
+        self._scores: list[int] = []
+
+    def add(self, score: int) -> None:
+        self._scores.append(score)
+
+    def all(self) -> list[int]:
+        return self._scores</code></pre>
+<pre><code><span class="label">Diep: één afspraak, de rest is verborgen</span>class HighScores:
+    def submit(self, name: str,
+               score: int) -> bool:
+        """Store the score if it makes
+        the top 10.
+
+        Returns:
+            True if it made the list.
+        """
+        # load file, validate, sort,
+        # trim to 10, back up, save
+        ...</code></pre>
+</div>
+
+<p>Links is de interface bijna net zo groot als de implementatie. Wie <code>ScoreList</code> gebruikt, moet zelf nog sorteren, inkorten en opslaan, en een gewone <code>list</code> had hetzelfde gedaan. Rechts kent de aanroeper één methode en één belofte.</p>
+
+<h3>De valkuil in Clean Architecture-projecten</h3>
+
+<p>Dit zie je veel in C#-projecten die “netjes in lagen” zijn opgezet:</p>
+
+<pre><code><span class="label">C#: een service die alleen doorgeeft</span>public class CustomerService
+{
+    private readonly ICustomerRepository _repo;
+
+    public CustomerService(ICustomerRepository repo) => _repo = repo;
+
+    public Customer GetById(int id) => _repo.GetById(id);
+    public void Save(Customer customer) => _repo.Save(customer);
+}</code></pre>
+
+<p>Van C# naar Python vertaald: de constructor <code>CustomerService(...)</code> is <code>__init__</code>; <code>private readonly</code> is een attribuut dat je één keer in <code>__init__</code> zet; <code>=&gt; x</code> betekent “geef <code>x</code> terug” (een functie van één regel). Elke methode geeft dus alleen door aan de repository.</p>
+
+<p>Ousterhout noemt dit een <strong>pass-through method</strong>: een methode die niets doet behalve haar argumenten doorgeven aan een andere methode met (bijna) dezelfde signature.<span class="sidenote">Boek, hoofdstuk 7: <em>Different Layer, Different Abstraction</em>, §7.1.</span> Zulke methodes maken de class ondieper. Ze vergroten de interface zonder functionaliteit toe te voegen, en als de repository verandert, moet de service mee veranderen. Een laag is pas de moeite waard als hij iets toevoegt.</p>
+
+<h2>De verwijdertest</h2>
+
+<p>Een praktische vuistregel om diepte te meten, zonder regels te tellen:</p>
+
+<div class="callout">
+  Stel je voor dat je de module weghaalt.<br>
+  <strong>Verdwijnt de complexiteit mee?</strong> Dan was het een doorgeefluik.<br>
+  <strong>Komt de complexiteit terug bij elke aanroeper?</strong> Dan verdiende de module haar plek.
+</div>
+
+<p>Haal je <code>CustomerService</code> weg, dan roept de UI de repository direct aan en is er niets verloren. Haal je <code>HighScores</code> weg, dan moet elke plek die een score opslaat zelf het bestand lezen, valideren, sorteren en terugschrijven.</p>
+
+<h2>Oefenen</h2>
+
+<div class="recall">
+  <p class="prompt">Zonder terug te scrollen: wat is het verschil tussen de interface en de implementatie van een module, en wanneer noem je een module diep?</p>
+  <textarea placeholder="Schrijf in je eigen woorden…"></textarea>
+  <button>Vergelijk met modelantwoord</button>
+  <div class="model" hidden>
+    <p>De <strong>interface</strong> is alles wat een aanroeper moet weten om de module correct te gebruiken: signatures, maar ook informele afspraken zoals neveneffecten en wat een foutwaarde betekent. De <strong>implementatie</strong> is de code die de beloftes van de interface waarmaakt.</p>
+    <p>Een module is <strong>diep</strong> als er veel functionaliteit achter een kleine interface zit: de aanroeper hoeft weinig te leren en krijgt veel. Bij een <strong>ondiepe</strong> module is de interface bijna zo groot als wat erachter zit.</p>
+  </div>
+</div>
+
+<div class="quiz">
+  <p class="question">1. Wat hoort volgens Ousterhout bij de interface van een module?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Alles wat aanroepers moeten weten om haar te gebruiken</button><div class="explain">Juist: formeel (signatures) én informeel (neveneffecten, betekenis van foutwaarden, volgorde-afspraken).</div></li>
+    <li><button class="option">Alleen de namen en parameters van de publieke functies</button><div class="explain">Dat is alleen het formele deel. Afspraken als “roep daarna close() aan” horen er ook bij.</div></li>
+    <li><button class="option">Alle code die binnen de publieke functies wordt uitgevoerd</button><div class="explain">Dat is de implementatie: precies wat de aanroeper níet hoeft te weten.</div></li>
+    <li><button class="option">Alle andere modules waar deze module zelf van afhangt</button><div class="explain">Dat zijn afhankelijkheden. Zolang de aanroeper ze niet hoeft te kennen, horen ze niet bij de interface.</div></li>
+  </ul>
+</div>
+
+<div class="quiz">
+  <p class="question">2. Een class heeft tien publieke methodes. Elke methode geeft in één regel door aan dezelfde methode van een andere class. Wat is dit?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Een ondiepe module: veel interface, weinig functionaliteit</button><div class="explain">Juist: tien pass-through methods. De interface groeit, de functionaliteit niet.</div></li>
+    <li><button class="option">Een diepe module: verbergt de onderliggende class</button><div class="explain">Hij verbergt niets: de aanroeper leert dezelfde tien methodes als bij de onderliggende class.</div></li>
+    <li><button class="option">Goede scheiding: elke laag heeft één taak</button><div class="explain">Deze laag heeft géén eigen taak. Een laag is pas de moeite waard als hij iets toevoegt.</div></li>
+    <li><button class="option">Geen probleem: tien kleine methodes zijn overzichtelijk</button><div class="explain">Klein is niet hetzelfde als diep. Tien methodes die niets toevoegen zijn tien dingen extra om te leren.</div></li>
+  </ul>
+</div>
+
+<div class="quiz">
+  <p class="question">3. Waarom noemt Ousterhout Unix-bestands-I/O een goed voorbeeld?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Vijf simpele calls verbergen bestandssystemen, caches en drivers</button><div class="explain">Juist: een kleine interface met enorm veel functionaliteit erachter.</div></li>
+    <li><button class="option">De functies zijn kort, dus makkelijk te lezen</button><div class="explain">De implementatie is juist enorm. Het gaat om de grootte van de interface, niet van de code.</div></li>
+    <li><button class="option">Elke soort bestand heeft een eigen set calls</button><div class="explain">Omgekeerd: dezelfde calls werken voor bestanden én apparaten. “Not ‘open file’ or ‘open device’, just ‘open’.”</div></li>
+    <li><button class="option">De aanroeper beheert zelf de buffers en schijfblokken</button><div class="explain">Nee, dat is precies wat verborgen blijft. Daardoor is de module diep.</div></li>
+  </ul>
+</div>
+
+<div class="quiz">
+  <p class="question">4. Je haalt een module weg en twaalf aanroepers moeten opeens zelf bestanden parsen en valideren. Wat zegt dat?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>De module verdiende haar plek; ze was diep</button><div class="explain">Juist: de complexiteit komt terug bij elke aanroeper, dus de module droeg die voor hen.</div></li>
+    <li><button class="option">De module was een doorgeefluik; weg ermee dus</button><div class="explain">Bij een doorgeefluik verdwijnt de complexiteit mee. Hier komt ze juist terug.</div></li>
+    <li><button class="option">De aanroepers waren slecht ontworpen; pas hen aan</button><div class="explain">De aanroepers deden niets fout: ze leunden op een module die werk voor hen deed.</div></li>
+    <li><button class="option">Niets: de verwijdertest meet alleen het aantal regels</button><div class="explain">De verwijdertest telt geen regels. Hij kijkt waar de complexiteit heen gaat.</div></li>
+  </ul>
+</div>
+
+<div class="quiz">
+  <p class="question">5. <code>load_scores()</code> geeft <code>(scores, error)</code> terug. Bij succes is <code>error</code> gelijk aan <code>None</code>. Hoort die afspraak bij de interface?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Ja, de aanroeper moet die afspraak kennen</button><div class="explain">Juist: zonder die kennis kan de aanroeper de module niet correct gebruiken. Dit is het informele deel van de interface.</div></li>
+    <li><button class="option">Nee, dat is puur een detail binnenin</button><div class="explain">Een detail binnenin hoeft de aanroeper niet te weten. Deze afspraak moet de aanroeper wél weten.</div></li>
+    <li><button class="option">Alleen als het in de type-hint staat</button><div class="explain">De type-hint <code>str | None</code> zegt dat het None kán zijn, niet wat None betekent. Die betekenis hoort er toch bij.</div></li>
+    <li><button class="option">Alleen als er een unittest voor bestaat</button><div class="explain">Een test controleert de afspraak, maar de afspraak bestaat ook zonder test.</div></li>
+  </ul>
+</div>
+
+<p class="quiz-score"></p>
+
+<h3>In je eigen code</h3>
+
+<div class="task">
+  <p>Open <code>src/storage/repositories.py</code> in je <code>pac_man</code>-project en kijk naar <code>ScoreRepository</code>. Lees alleen de drie publieke methodes (<code>load_scores</code>, <code>update_score</code>, <code>is_high_score</code>), nog niet hun body.</p>
+  <ol>
+    <li>Schrijf de <strong>interface</strong> op, inclusief het informele deel: wat moet een aanroeper weten over volgorde, foutwaarden en neveneffecten?</li>
+    <li>Doe de <strong>verwijdertest</strong>: wat zou <code>game.py</code> zelf moeten doen als deze class er niet was?</li>
+    <li>Kijk nu wél naar <code>FileHandler</code> eronder. Is dat een diepe of een ondiepe module? Waarom?</li>
+  </ol>
+  <p>Stuur je antwoorden naar je agent in de terminal. Dan krijg je feedback en zien we samen of er iets te verdiepen valt.</p>
+</div>
+
+<div class="callout source">
+  <span class="callout-title">Primaire bron</span>
+  <a href="https://www.youtube.com/watch?v=bmSAYlu0NcY">A Philosophy of Software Design | John Ousterhout | Talks at Google</a> (video, ± 1 uur). Ousterhout legt zelf uit wat diepe en ondiepe classes zijn. Wil je verder lezen: hoofdstuk 4 (<em>Modules Should Be Deep</em>) en 7 (<em>Different Layer, Different Abstraction</em>) van zijn boek <a href="https://web.stanford.edu/~ouster/cgi-bin/book.php"><em>A Philosophy of Software Design</em></a>.
+</div>
+
+<div class="callout ask">
+  <span class="callout-title">Vragen?</span>
+  Is iets onduidelijk, of twijfel je of een class in je eigen code diep is? Vraag het je agent. Die is je docent en kan meekijken in je code.
+</div>
+
+<nav class="lesson-nav">
+  <span></span>
+  <a href="../reference/modules-en-diepte.html">Naslag: Modules en diepte →</a>
+</nav>
+
+</main>
+</body>
+</html>

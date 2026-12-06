@@ -1,0 +1,391 @@
+/* Shared stylesheet for every lesson and reference sheet.
+   Tufte-inspired: one readable column, generous margins, sidenotes in the margin. */
+
+:root {
+  --ink: #1f1d1a;
+  --muted: #6b665e;
+  --paper: #fffdf8;
+  --rule: #e4ded2;
+  --accent: #8a3b12;
+  --code-bg: #f4f0e6;
+  --good: #2f6b3a;
+  --good-bg: #e8f2e8;
+  --bad: #9b2c2c;
+  --bad-bg: #f8e6e4;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 18px; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.6;
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 5rem;
+  position: relative;
+}
+
+/* ---------- Header ---------- */
+
+.kicker {
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin: 0;
+}
+
+h1 {
+  font-weight: 400;
+  font-size: 2.3rem;
+  line-height: 1.15;
+  margin: 0.2rem 0 0.3rem;
+}
+
+.subtitle {
+  font-style: italic;
+  color: var(--muted);
+  font-size: 1.2rem;
+  margin: 0 0 1rem;
+}
+
+.meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.4rem 0;
+  margin-bottom: 2rem;
+}
+
+.meta a { color: var(--muted); }
+
+h2 {
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.5rem;
+  margin: 2.8rem 0 0.6rem;
+}
+
+h3 {
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin: 1.8rem 0 0.4rem;
+}
+
+a { color: var(--accent); }
+
+p, li { hyphens: auto; }
+
+blockquote {
+  margin: 1.2rem 0;
+  padding: 0 0 0 1rem;
+  border-left: 3px solid var(--rule);
+  font-style: italic;
+}
+
+blockquote cite {
+  display: block;
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- Sidenotes: in the right margin on wide screens, inline on narrow ---------- */
+
+.sidenote {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+@media (min-width: 1100px) {
+  .sidenote {
+    float: right;
+    clear: right;
+    width: 15rem;
+    margin-right: -17.5rem;
+    margin-top: 0.2rem;
+  }
+}
+
+@media (max-width: 1099px) {
+  .sidenote {
+    display: block;
+    margin: 0.5rem 0 0.5rem 1rem;
+    padding-left: 0.6rem;
+    border-left: 2px solid var(--rule);
+  }
+}
+
+/* ---------- Code ---------- */
+
+code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  background: var(--code-bg);
+  padding: 0.05em 0.3em;
+  border-radius: 3px;
+}
+
+pre {
+  background: var(--code-bg);
+  padding: 0.9rem 1rem;
+  border-radius: 4px;
+  overflow-x: auto;
+  line-height: 1.45;
+}
+
+pre code { background: none; padding: 0; font-size: 0.8rem; }
+
+pre .label {
+  display: block;
+  font-family: var(--serif);
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+
+.side-by-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 700px) { .side-by-side { grid-template-columns: 1fr; } }
+
+/* ---------- Callouts ---------- */
+
+.callout {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--accent);
+  padding: 0.8rem 1rem;
+  margin: 1.5rem 0;
+  background: #fff;
+}
+
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+
+.callout.mission { border-left-color: #3b5b8a; }
+.callout.source { border-left-color: var(--good); }
+.callout.ask { border-left-color: #7a5a9a; }
+
+.callout-title {
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+/* ---------- Module-depth diagram (Ousterhout's rectangles) ----------
+   Usage: <div class="module-diagram">
+            <figure class="module" style="--w: 30%; --h: 9rem;">
+              <div class="iface">interface</div><div class="impl">implementatie</div>
+              <figcaption>Diep</figcaption>
+            </figure> ...
+          </div>
+   --w = interface width (how much callers must learn), --h = functionality hidden below. */
+
+.module-diagram {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.module {
+  margin: 0;
+  width: var(--w, 40%);
+  text-align: center;
+}
+
+.module .iface {
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.75rem;
+  padding: 0.25rem;
+}
+
+.module .impl {
+  height: var(--h, 4rem);
+  background: repeating-linear-gradient(45deg, #efe8da, #efe8da 6px, #e6dccb 6px, #e6dccb 12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.module figcaption {
+  font-size: 0.85rem;
+  font-style: italic;
+  margin-top: 0.4rem;
+}
+
+/* ---------- Quiz (see quiz.js) ---------- */
+
+.quiz {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--rule);
+  background: #fff;
+}
+
+.quiz .question { margin-top: 0; font-weight: 600; }
+
+.quiz .options {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.quiz .options li { margin: 0.4rem 0; }
+
+.quiz button.option {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.quiz button.option:hover { border-color: var(--accent); }
+.quiz button.option.correct { background: var(--good-bg); border-color: var(--good); }
+.quiz button.option.wrong { background: var(--bad-bg); border-color: var(--bad); }
+
+.quiz .explain {
+  display: none;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.8rem 0.2rem;
+  color: var(--muted);
+}
+
+.quiz .explain.shown { display: block; }
+
+.quiz-score {
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* ---------- Recall box (see quiz.js): write first, then compare ---------- */
+
+.recall {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  border: 1px dashed var(--accent);
+  background: #fff;
+}
+
+.recall .prompt { margin-top: 0; font-weight: 600; }
+
+.recall textarea {
+  width: 100%;
+  min-height: 6rem;
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.5rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.recall button, .task button {
+  font: inherit;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.recall .model { margin-top: 1rem; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+.recall .hint { font-size: 0.85rem; color: var(--bad); }
+
+/* ---------- Real-world task ---------- */
+
+.task {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-top: 4px solid #3b5b8a;
+}
+
+.task ol { padding-left: 1.3rem; }
+
+/* ---------- Reference sheets: denser layout ---------- */
+
+body.reference main { max-width: 52rem; }
+
+.ref-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 2rem;
+}
+
+@media (max-width: 800px) { .ref-grid { grid-template-columns: 1fr; } }
+
+dl.terms dt { font-weight: 600; margin-top: 0.8rem; }
+dl.terms dd { margin: 0.1rem 0 0 0; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+  margin: 1rem 0;
+}
+
+th, td {
+  text-align: left;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+th { font-weight: 600; border-bottom: 2px solid var(--ink); }
+
+/* ---------- Footer nav ---------- */
+
+nav.lesson-nav {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+/* ---------- Print ---------- */
+
+@media print {
+  html { font-size: 11pt; }
+  body { background: #fff; }
+  main { max-width: none; padding: 0; }
+  .sidenote { float: none; display: block; width: auto; margin: 0.3rem 0 0.3rem 1rem; }
+  .quiz button.option { border: none; padding: 0.1rem 0; }
+  .recall textarea, .recall button, .task button { display: none; }
+  .recall .model { display: block !important; }
+  nav.lesson-nav { display: none; }
+  pre { white-space: pre-wrap; }
+  h2, h3 { break-after: avoid; }
+  .quiz, .recall, .task, .callout, pre { break-inside: avoid; }
+}
