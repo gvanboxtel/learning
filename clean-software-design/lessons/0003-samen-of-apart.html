@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les 3 · Samen of apart</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+
+<p class="kicker">Clean software design · Les 3</p>
+<h1>Samen of apart</h1>
+<p class="subtitle">Wanneer voeg je code samen, en wanneer wordt het een God Class?</p>
+<p class="meta">± 15 minuten · Vorige: <a href="0002-information-hiding.html">Les 2 · Information hiding</a> · Naslag: <a href="../reference/samen-of-apart.html">Samen of apart</a></p>
+
+<div class="callout mission">
+  <span class="callout-title">Waarom dit voor viiz.nl telt</span>
+  Bij een migratie neem je honderden kleine beslissingen: krijgt dit een eigen class, of hoort het bij die andere? Doe je dat op gevoel, dan krijg je óf één reuzenclass die alles doet, óf twintig kleine classes die elkaars geheimen kennen. Deze les geeft je een toets die je bij elke keuze kunt gebruiken.
+</div>
+
+<h2>Eerst ophalen</h2>
+
+<div class="recall">
+  <p class="prompt">Uit les 2: wat is information leakage, en waarom is “eerst inlezen, dan parsen” een riskante manier om code op te delen?</p>
+  <textarea placeholder="Schrijf in je eigen woorden…"></textarea>
+  <button>Vergelijk met modelantwoord</button>
+  <div class="model" hidden>
+    <p><strong>Information leakage</strong>: dezelfde ontwerpbeslissing zit in meer dan één module, dus bij een verandering moeten ze allemaal mee. Opdelen op volgorde in de tijd lekt vaak: om te weten waar een HTTP-request ophoudt, moet de leesclass het HTTP-formaat al kennen. Dan kennen lezer én parser hetzelfde formaat.</p>
+  </div>
+</div>
+
+<div class="recall">
+  <p class="prompt">Uit les 1: is een module met veel code automatisch diep? Waarom wel of niet?</p>
+  <textarea placeholder="Schrijf in je eigen woorden…"></textarea>
+  <button>Vergelijk met modelantwoord</button>
+  <div class="model" hidden>
+    <p>Nee. Diepte is een <strong>verhouding</strong>: hoeveel functionaliteit je krijgt, gedeeld door hoeveel je moet leren om de interface te gebruiken. Veel code achter een brede, ingewikkelde interface is nog steeds ondiep.</p>
+  </div>
+</div>
+
+<h2>Het probleem: samenvoegen klinkt als een God Class</h2>
+
+<p>Les 2 zei: lezen en parsen horen in één class. Maar als je dat overal doet, krijg je dan niet één class die alles doet? Die heet een <strong>God Class</strong>: een class die van alles weet en overal aan zit.</p>
+
+<p>Het antwoord zit in wat je telt. Een God Class is niet slecht omdat hij <em>groot</em> is of <em>veel stappen</em> doet. Hij is slecht omdat hij <strong>meerdere geheimen bewaart die niets met elkaar te maken hebben</strong>. Lezen en parsen van HTTP bewaren samen één geheim: het HTTP-formaat.</p>
+
+<p>Denk aan een huis. Keuken en badkamer hebben allebei water nodig, maar je maakt er geen één ruimte van. Ze veranderen om andere redenen: een nieuw fornuis raakt de douche niet. Het fornuis en de afzuigkap scheid je juist niet: verplaats je het fornuis, dan moet de kap mee.</p>
+
+<p>Ousterhout noemt grootte zelf ook geen goede maat. Zijn vuistregel is 200 tot 2000 regels per class, maar hij zegt erbij dat het om functionaliteit gedeeld door interfacecomplexiteit gaat, niet om het aantal regels.<span class="sidenote">Ousterhout, <a href="https://web.stanford.edu/~ouster/cgi-bin/cs190-spring16/lecture.php?topic=modularDesign">CS190 Modular Design</a>, onder <em>Classes Should be Thick</em>.</span> Lange methodes mogen ook, zolang de delen niet van elkaar afhangen. Splits ze alleen als dat netjes kan.</p>
+
+<h2>De toets: samen of apart?</h2>
+
+<p>Ousterhout geeft in zijn colleges een lijstje.<span class="sidenote">CS190 Modular Design, onder <em>When to bring things together, when to separate?</em> In zijn boek is dit hoofdstuk 9, <em>Better Together Or Better Apart?</em></span> Vrij vertaald:</p>
+
+<table>
+  <tr><th>Samen als…</th><th>Apart als…</th></tr>
+  <tr><td>de stukken <strong>dezelfde kennis</strong> delen (een lek). “When you see information leakage, see if you can pull the code together.”</td><td>ze <strong>weinig kennis</strong> delen</td></tr>
+  <tr><td>ze samen <strong>één taak</strong> vormen: doe het hele werk op één plek</td><td>ze echt <strong>anders behandeld</strong> moeten worden</td></tr>
+  <tr><td>hetzelfde <strong>patroon</strong> op meerdere plekken terugkomt</td><td>het ene stuk <strong>algemeen</strong> is (bruikbaar voor veel doelen) en het andere <strong>specifiek</strong> (voor één feature)</td></tr>
+  <tr><td>situaties <strong>op dezelfde manier</strong> afgehandeld moeten worden (bv. fouten)</td><td></td></tr>
+</table>
+
+<p>Wat samenvoegen oplevert: minder afhankelijkheden tussen classes en geen dubbele code.</p>
+
+<p>Robert Martin, de auteur van <em>Clean Code</em>, komt via een andere weg op hetzelfde uit. Zijn Single Responsibility Principle betekent niet “één class doet één stap”, maar:<span class="sidenote">Martin, <a href="https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html"><em>The Single Responsibility Principle</em></a>, Clean Code Blog, 2014.</span></p>
+
+<blockquote>“Gather together the things that change for the same reasons. Separate those things that change for different reasons.”
+<cite>Robert C. Martin, 2014</cite></blockquote>
+
+<p>Dat is precies de vraag uit les 2: <strong>als ik dit aanpas, moet dat andere dan mee?</strong> Ja → samen. Nee → mag apart.</p>
+
+<h3>Twee signalen van een God Class</h3>
+<ul>
+  <li>Je kunt niet in één zin zeggen welk geheim de class bewaart, zonder “en … en … en”.</li>
+  <li>Groepen methodes gebruiken elk hun eigen velden en raken die van de andere groepen niet aan. Dan zitten er eigenlijk meerdere classes in.</li>
+</ul>
+
+<h2>Uitgewerkt: een OrderService in viiz.nl</h2>
+
+<pre><code><span class="label">C#: alles in één methode</span>public class OrderService
+{
+    public void PlaceOrder(Order order)
+    {
+        var vat = order.Subtotal * 0.21m;            // 1. btw-regel
+        _db.Orders.Add(order);                       // 2. opslaan
+        var smtp = new SmtpClient("mail.viiz.nl");   // 3. mail versturen
+        smtp.Send("shop@viiz.nl", order.Email,
+                  "Bevestiging", $"Totaal: {order.Subtotal + vat}");
+    }
+}</code></pre>
+
+<p>Van C# naar Python: <code>public void PlaceOrder(Order order)</code> is <code>def place_order(self, order: Order) -&gt; None</code>. <code>$"Totaal: {...}"</code> is een f-string. <code>_db.Orders.Add(order)</code> is ongeveer <code>session.add(order)</code> in SQLAlchemy.</p>
+
+<p>Pas de toets toe op elk stuk:</p>
+<ul>
+  <li><strong>Btw</strong> hoort bij de order zelf (les 2: <code>Order.Vat</code>). Dat is kennis over orders.</li>
+  <li><strong>SMTP-code</strong> (welke server, hoe je een mail verstuurt) is <em>algemeen</em>: een wachtwoord-reset gebruikt dezelfde code. Die gaat <strong>apart</strong>, naar een <code>EmailSender</code>. Een andere mailprovider raakt de orderlogica niet.</li>
+  <li><strong>De tekst van de bevestigingsmail</strong> is <em>specifiek</em> voor orders. Die blijft bij de orderlogica en gaat dus <em>niet</em> mee naar <code>EmailSender</code>.</li>
+</ul>
+
+<p>Let op dat de snede niet ligt bij “stap 3 = mail”. Stap 3 bestaat uit twee soorten kennis: hoe je een mail verstuurt (algemeen) en wat erin staat (over orders). De grens loopt dwars door de stap heen.</p>
+
+<h2>Oefenen</h2>
+
+<div class="quiz">
+  <p class="question">1. Ousterhout noemt 200 tot 2000 regels een goede classgrootte. Wat betekent dat voor een class van 1300 regels?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Grootte alleen is geen reden om hem te splitsen</button><div class="explain">Juist: het aantal regels is een vuistregel. Wat telt is functionaliteit gedeeld door interfacecomplexiteit, en of er losse geheimen in zitten.</div></li>
+    <li><button class="option">Hij is te groot en moet direct gesplitst worden</button><div class="explain">1300 valt binnen zijn vuistregel. En ook daarboven zegt hij: zoek een nette opdeling, niet “splits hoe dan ook”.</div></li>
+    <li><button class="option">Elke methode moet dan naar een eigen class verhuizen</button><div class="explain">Dan krijg je veel dunne classes (classitis), die elkaars kennis delen.</div></li>
+    <li><button class="option">Hij moet samen met een andere class worden samengevoegd</button><div class="explain">Grootte zegt niets over samenvoegen. Dat doe je als twee classes dezelfde kennis delen.</div></li>
+  </ul>
+</div>
+
+<div class="quiz">
+  <p class="question">2. Eén class leest een configbestand in, een andere controleert de waarden. Beide kennen alle veldnamen. Wat raadt Ousterhout aan?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Voeg ze samen, want ze delen dezelfde kennis</button><div class="explain">Juist: de veldnamen lekken. In pac_man doet <code>ConfigRepository</code> precies dit: inlezen en valideren op één plek.</div></li>
+    <li><button class="option">Houd ze apart, want het zijn twee stappen</button><div class="explain">Dat is snijden op volgorde in de tijd. Een nieuw veld vraagt dan altijd om twee aanpassingen.</div></li>
+    <li><button class="option">Maak een derde class die de veldnamen doorgeeft</button><div class="explain">Dan kennen nog steeds beide classes de velden, en heb je er een doorgeefluik bij.</div></li>
+    <li><button class="option">Zet de veldnamen in commentaar bij beide classes</button><div class="explain">Commentaar herinnert je eraan, maar de kennis staat nog op twee plekken.</div></li>
+  </ul>
+</div>
+
+<div class="quiz">
+  <p class="question">3. Waarom zet je de SMTP-code uit <code>OrderService</code> in een aparte <code>EmailSender</code>?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Mail versturen is algemeen, de btw-regel is specifiek</button><div class="explain">Juist: algemene code (bruikbaar voor elke mail) scheid je van code voor één feature.</div></li>
+    <li><button class="option">Mail versturen gebeurt altijd pas na het rekenen</button><div class="explain">Volgorde in de tijd is juist géén goede reden om te snijden (les 2).</div></li>
+    <li><button class="option">De class wordt te lang met SMTP-code erin</button><div class="explain">Het zijn een paar regels. De reden is dat het een andere soort kennis is, niet de lengte.</div></li>
+    <li><button class="option">Elke class mag maar één methode publiek hebben</button><div class="explain">Die regel bestaat niet. Een diepe module mag best meerdere methodes hebben.</div></li>
+  </ul>
+</div>
+
+<div class="quiz">
+  <p class="question">4. Martin: “Gather together the things that change for the same reasons.” Welke vraag stel je dan bij twee stukken code?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Moet de ene mee als de andere verandert?</button><div class="explain">Juist: dezelfde reden om te veranderen betekent samen. Dezelfde toets als bij information leakage.</div></li>
+    <li><button class="option">Draaien ze direct na elkaar in het stroomschema?</button><div class="explain">Dat is de stroomschema-opdeling die Parnas afraadt.</div></li>
+    <li><button class="option">Hebben ze samen meer dan tweehonderd regels code?</button><div class="explain">Regels tellen zegt niets over redenen om te veranderen.</div></li>
+    <li><button class="option">Schreef dezelfde teamgenoot ze allebei in dezelfde week?</button><div class="explain">Wie het schreef doet er niet toe. Het gaat om welke beslissing de code kent.</div></li>
+  </ul>
+</div>
+
+<div class="quiz">
+  <p class="question">5. In een class gebruiken groepen methodes elk hun eigen velden, en ze raken elkaars velden niet aan. Wat zegt dat?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>De class bewaart waarschijnlijk meerdere losse geheimen tegelijk</button><div class="explain">Juist: elke groep is eigenlijk een eigen class. Dat is een signaal van een God Class.</div></li>
+    <li><button class="option">De class is diep, want alles is verborgen</button><div class="explain">Diepte gaat over de interface naar buiten. Dit gaat over wat erbinnen samenhangt.</div></li>
+    <li><button class="option">De class lekt zijn velden naar andere classes</button><div class="explain">Het zegt niets over andere classes. Het gaat om groepen binnen de class.</div></li>
+    <li><button class="option">De class heeft vast te veel publieke methodes</button><div class="explain">De methodes kunnen allemaal privé zijn. Het signaal gaat over welke velden ze delen.</div></li>
+  </ul>
+</div>
+
+<p class="quiz-score"></p>
+
+<h3>In je eigen code</h3>
+
+<div class="task">
+  <p>De class <code>Game</code> in <code>pac_man/src/core/game.py</code> is zo’n 700 regels. Haar velden staan bovenaan (r. 86–112) en vallen in groepjes uiteen, onder andere:</p>
+  <ul>
+    <li><strong>warnings</strong>: <code>_warnings</code>, <code>_warning_timer</code>, <code>WARNING_DURATION</code>, met <code>_push_warning</code>, <code>_advance_warning</code>, <code>_dismiss_warning</code></li>
+    <li><strong>cheat-invoer</strong>: <code>_cheat_input</code>, <code>MAX_CHEAT_LENGTH</code>, met <code>_open_cheat_input</code>, <code>_handle_cheat_input</code>, <code>_submit_cheat_code</code></li>
+    <li><strong>naam-invoer</strong>: <code>_name_input</code>, met <code>_handle_name_input</code></li>
+    <li><strong>state machine</strong>: <code>game_state</code>, <code>_resume_state</code>, <code>_menu_cursor</code>, met <code>set_game_state</code></li>
+  </ul>
+  <ol>
+    <li>Neem de warnings-groep. Welk geheim bewaart die? Welke regels raken <em>alleen</em> de eigen velden, en welke raken ook de state machine?</li>
+    <li>Pas de toets toe: zou een eigen class <code>WarningQueue</code> haar plek verdienen? Schets haar interface (2–4 methodes) en zeg wat in <code>Game</code> blijft. Doe daarna de verwijdertest uit <a href="0001-diepe-modules.html">les 1</a>.</li>
+    <li><code>_handle_name_input</code> en <code>_handle_cheat_input</code> lijken op elkaar. Welk criterium uit de tabel past hier? Wat is hetzelfde, en wat verschilt echt?</li>
+    <li>Kijk waar <code>_resume_state</code> gezet wordt. Welke groepen gebruiken dit ene veld? Wat zegt dat over waar de grens moet liggen?</li>
+  </ol>
+  <p>“Laten zoals het is” is ook een geldig antwoord, als je het kunt onderbouwen met de toets. Stuur je antwoorden naar je agent in de terminal.</p>
+</div>
+
+<div class="callout source">
+  <span class="callout-title">Primaire bron</span>
+  Ousterhout, <a href="https://web.stanford.edu/~ouster/cgi-bin/cs190-spring16/lecture.php?topic=modularDesign">CS190 Modular Design</a>: lees het stuk <em>When to bring things together, when to separate?</em> en <em>Classes Should be Thick</em>. Een paar minuten werk. Heb je zijn boek <a href="https://web.stanford.edu/~ouster/cgi-bin/book.php"><em>A Philosophy of Software Design</em></a>, lees dan hoofdstuk 9, <em>Better Together Or Better Apart?</em> Voor Martins kant: zijn korte blogpost <a href="https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html"><em>The Single Responsibility Principle</em></a>.
+</div>
+
+<div class="callout ask">
+  <span class="callout-title">Vragen?</span>
+  Twijfel je of twee stukken code samen moeten, of of je eigen class een God Class is? Vraag het je agent. Die is je docent en kan meekijken in je code.
+</div>
+
+<nav class="lesson-nav">
+  <a href="0002-information-hiding.html">← Les 2 · Information hiding</a>
+  <a href="../reference/samen-of-apart.html">Naslag: Samen of apart →</a>
+</nav>
+
+</main>
+</body>
+</html>

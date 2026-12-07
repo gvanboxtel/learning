@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naslag · Samen of apart</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="reference">
+<main>
+
+<p class="kicker">Clean software design · Naslag</p>
+<h1>Samen of apart</h1>
+<p class="meta">Uit <a href="../lessons/0003-samen-of-apart.html">Les 3 · Samen of apart</a> · Bronnen: Ousterhout, <a href="https://web.stanford.edu/~ouster/cgi-bin/cs190-spring16/lecture.php?topic=modularDesign">CS190 Modular Design</a>; Martin, <a href="https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html"><em>The Single Responsibility Principle</em></a> (2014) · Zie ook: <a href="information-hiding.html">Information hiding</a>, <a href="modules-en-diepte.html">Modules en diepte</a></p>
+
+<h2>De toets</h2>
+<p><strong>Als ik dit aanpas, moet dat andere dan mee?</strong> Ja → samen. Nee → mag apart.</p>
+<blockquote>“Gather together the things that change for the same reasons. Separate those things that change for different reasons.”
+<cite>Robert C. Martin, 2014</cite></blockquote>
+
+<table>
+  <tr><th>Samen als…</th><th>Apart als…</th></tr>
+  <tr><td>ze dezelfde kennis delen (lek)</td><td>ze weinig kennis delen</td></tr>
+  <tr><td>ze samen één taak vormen</td><td>ze echt anders behandeld moeten worden</td></tr>
+  <tr><td>hetzelfde patroon terugkomt</td><td>het ene algemeen is, het andere specifiek</td></tr>
+  <tr><td>situaties hetzelfde afgehandeld moeten worden</td><td></td></tr>
+</table>
+
+<div class="ref-grid">
+<div>
+<h2>Begrippen</h2>
+<dl class="terms">
+  <dt>God Class</dt>
+  <dd>Een class met meerdere geheimen die niets met elkaar te maken hebben. Niet hetzelfde als een grote class.</dd>
+  <dt>Classitis</dt>
+  <dd>Het omgekeerde: te veel kleine, dunne classes die weinig verbergen.</dd>
+  <dt>Algemeen vs specifiek</dt>
+  <dd>Algemene code (mail versturen, bestand lezen) is bruikbaar voor veel features. Specifieke code hoort bij één feature. Scheid ze.</dd>
+</dl>
+</div>
+<div>
+<h2>Signalen van een God Class</h2>
+<ul>
+  <li>Het geheim past niet in één zin zonder “en … en … en”.</li>
+  <li>Groepen methodes gebruiken elk hun eigen velden.</li>
+  <li>De class verandert om veel verschillende redenen.</li>
+</ul>
+<h2>Over grootte</h2>
+<p>Vuistregel Ousterhout: 200–2000 regels per class. Maar functionaliteit / interfacecomplexiteit telt, niet het aantal regels. Lange methodes mogen, als de delen niet van elkaar afhangen.</p>
+</div>
+</div>
+
+<h2>Voorbeelden</h2>
+<table>
+  <tr><th>Situatie</th><th>Keuze</th><th>Waarom</th></tr>
+  <tr><td>HTTP-request lezen en parsen</td><td>samen</td><td>beide kennen het HTTP-formaat</td></tr>
+  <tr><td>Config inlezen en valideren</td><td>samen</td><td>beide kennen de veldnamen</td></tr>
+  <tr><td>SMTP-code in <code>OrderService</code></td><td>apart (<code>EmailSender</code>)</td><td>algemeen vs specifiek</td></tr>
+  <tr><td>Tekst van de bevestigingsmail</td><td>bij de orderlogica</td><td>specifiek voor orders</td></tr>
+</table>
+
+</main>
+</body>
+</html>

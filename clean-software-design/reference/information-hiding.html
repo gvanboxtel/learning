@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naslag · Information hiding en leakage</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="reference">
+<main>
+
+<p class="kicker">Clean software design · Naslag</p>
+<h1>Information hiding en leakage</h1>
+<p class="meta">Uit <a href="../lessons/0002-information-hiding.html">Les 2 · Information hiding</a> · Bronnen: Parnas, <a href="https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf"><em>On the Criteria…</em></a> (1972) en Ousterhout, <a href="https://web.stanford.edu/~ouster/cgi-bin/cs190-spring16/lecture.php?topic=modularDesign">CS190 Modular Design</a> · Zie ook: <a href="modules-en-diepte.html">Modules en diepte</a></p>
+
+<div class="ref-grid">
+<div>
+<h2>Begrippen</h2>
+<dl class="terms">
+  <dt>Ontwerpbeslissing</dt>
+  <dd>Een keuze die ook anders had gekund: een bestandsformaat, een datastructuur, een tarief, een maximum.</dd>
+  <dt>Information hiding</dt>
+  <dd>Elke module bewaart één beslissing als geheim. De interface laat die beslissing niet zien, dus de module kan veranderen zonder dat anderen mee moeten.</dd>
+  <dt>Information leakage</dt>
+  <dd>Dezelfde beslissing zit in meer dan één module. Verandert ze, dan moeten al die modules tegelijk mee. Ook zonder aanroep: twee modules die hetzelfde bestandsformaat kennen, lekken.</dd>
+</dl>
+</div>
+
+<div>
+<h2>Het criterium</h2>
+<blockquote>“Begin with a list of difficult design decisions or design decisions which are likely to change. Each module is then designed to hide such a decision from the others.”
+<cite>Parnas, 1972</cite></blockquote>
+<p><strong>Niet</strong> snijden op volgorde in de tijd (inlezen → verwerken → wegschrijven): dan kent elke stap het formaat van de vorige.</p>
+</div>
+</div>
+
+<h2>Vragen bij het lezen van code</h2>
+<ul>
+  <li>Welk geheim bewaart deze module? Kan ik het in één zin zeggen?</li>
+  <li>Als deze beslissing verandert, welke bestanden moet ik openen?</li>
+  <li>Staat hetzelfde getal, formaat of dezelfde volgorde op meer plekken? Is het dezelfde beslissing, of toevallig hetzelfde? Toets: als de ene verandert, moet de andere dan mee?</li>
+  <li>Kennen twee classes die na elkaar draaien hetzelfde formaat? Overweeg ze samen te voegen.</li>
+</ul>
+
+<h2>Voorbeelden</h2>
+<table>
+  <tr><th>Lek</th><th>Geheim op één plek</th></tr>
+  <tr><td>Top-10-grens in <code>ScoreSchema</code> én <code>is_high_score</code></td><td><code>ScoreSchema.MAX_ENTRIES</code> + <code>qualifies(score)</code></td></tr>
+  <tr><td>Btw-tarief in controller én Razor-pagina</td><td><code>Order.Vat</code> berekent het zelf</td></tr>
+  <tr><td>Struct-velden in de <code>.h</code>-file</td><td><code>typedef struct s_stack t_stack;</code>, velden in de <code>.c</code></td></tr>
+  <tr><td>Eén class leest een HTTP-request in, een andere parset hem</td><td>Eén class die leest én parset</td></tr>
+</table>
+
+</main>
+</body>
+</html>

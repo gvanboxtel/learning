@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les 2 · Information hiding</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+
+<p class="kicker">Clean software design · Les 2</p>
+<h1>Information hiding</h1>
+<p class="subtitle">Elke module bewaart een geheim</p>
+<p class="meta">± 15 minuten · Vorige: <a href="0001-diepe-modules.html">Les 1 · Diepe modules</a> · Naslag: <a href="../reference/information-hiding.html">Information hiding en leakage</a></p>
+
+<div class="callout mission">
+  <span class="callout-title">Waarom dit voor viiz.nl telt</span>
+  Een website verandert continu: een ander btw-tarief, een andere database, een nieuwe URL-structuur. De vraag is niet óf er iets verandert, maar <strong>hoeveel bestanden je moet openen als het gebeurt</strong>. Deze les leert je code zo te snijden dat één verandering op één plek landt.
+</div>
+
+<h2>Eerst ophalen uit les 1</h2>
+
+<div class="recall">
+  <p class="prompt">Zonder te spieken: wanneer is een module diep, en hoe gebruik je de verwijdertest om dat te meten?</p>
+  <textarea placeholder="Schrijf in je eigen woorden…"></textarea>
+  <button>Vergelijk met modelantwoord</button>
+  <div class="model" hidden>
+    <p>Een module is <strong>diep</strong> als er veel functionaliteit achter een kleine interface zit: de aanroeper leert weinig en krijgt veel. Bij de <strong>verwijdertest</strong> haal je de module in gedachten weg. Komt de complexiteit terug bij de aanroepers, dan verdiende ze haar plek. Verdwijnt de complexiteit mee, dan was het een doorgeefluik.</p>
+  </div>
+</div>
+
+<div class="recall">
+  <p class="prompt"><code>ScoreRepository</code> in pac_man heeft een lang informeel contract: warnings, <code>.bak</code>-bestanden, volgorde-afspraken. Waarom is ze tóch diep?</p>
+  <textarea placeholder="Schrijf in je eigen woorden…"></textarea>
+  <button>Vergelijk met modelantwoord</button>
+  <div class="model" hidden>
+    <p>Diepte is een <strong>verhouding</strong>: functionaliteit gedeeld door interfacecomplexiteit. Het contract is niet klein, maar wat erachter zit is veel groter: game.py hoeft niets te weten van JSON, Pydantic, paden, validatie of backups. Haal je de class weg, dan komt al dat werk terug in game.py. Een kleiner contract zou haar nog dieper maken, maar ze haalt de verwijdertest ruim.</p>
+  </div>
+</div>
+
+<h2>Het idee: Parnas, 1972</h2>
+
+<p>Denk aan een restaurant. Op de menukaart staat <em>pasta carbonara</em>. Hoe de keuken die maakt (welke pan, welk merk spek, wanneer het ei erbij gaat) is het geheim van de keuken. De chef kan het recept morgen aanpassen, en de menukaart en de gasten merken er niets van. Pas als het recept óók op de menukaart staat, moet bij elke aanpassing de kaart mee.</p>
+
+<p>David Parnas schreef dit idee in 1972 op, in een artikel van zes pagina's dat nog steeds verplichte kost is.<span class="sidenote">Parnas, <a href="https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf"><em>On the Criteria To Be Used in Decomposing Systems into Modules</em></a>, Communications of the ACM 15(12), 1972.</span> Zijn advies voor het opdelen van een systeem:</p>
+
+<blockquote>
+  “We propose instead that one begins with a list of difficult design decisions or design decisions which are likely to change. Each module is then designed to hide such a decision from the others.”
+  <cite>Parnas, 1972, p. 1058</cite>
+</blockquote>
+
+<p>Dit heet <strong>information hiding</strong>. Een module is dus niet “een stuk code dat iets doet”, maar <strong>de bewaarder van één ontwerpbeslissing</strong>. Ousterhout zegt het zo: elke class “encapsulates certain knowledge or design decisions”, en de interface laat die beslissingen niet (veel) zien. Daardoor “can modify the implementation without impacting other classes”.<span class="sidenote">Ousterhout, <a href="https://web.stanford.edu/~ouster/cgi-bin/cs190-spring16/lecture.php?topic=modularDesign">CS190 Modular Design</a>.</span></p>
+
+<p>Je kent dit uit C. In een goede header staat alleen <code>typedef struct s_stack t_stack;</code>, en de velden van de struct staan in de <code>.c</code>-file. De aanroeper kan alleen via functies als <code>stack_push(s, x)</code> werken. Of de stack een array of een linked list is, is het geheim van <code>stack.c</code>. Verander je dat, dan hoeft geen enkel ander bestand mee.</p>
+
+<h3>Parnas’ experiment: twee manieren om te snijden</h3>
+
+<p>Parnas nam een klein programma (een KWIC-index: van elke regel alle “rotaties” maken en die alfabetisch printen) en deelde het op twee manieren op:</p>
+
+<table>
+  <tr><th></th><th>Opdeling 1: per stap</th><th>Opdeling 2: per geheim</th></tr>
+  <tr><td>Modules</td><td>Input → Circular Shift → Alphabetizing → Output</td><td>Line Storage, Input, Circular Shifter, Alphabetizer, Output</td></tr>
+  <tr><td>Hoe gesneden?</td><td>“make each major step in the processing a module”, zoals in een stroomschema</td><td>elke module verbergt één beslissing, bijvoorbeeld hoe de regels in het geheugen staan</td></tr>
+  <tr><td>Beslissing “alle regels in het geheugen” verandert</td><td><strong>elke</strong> module moet mee</td><td>alleen Line Storage</td></tr>
+</table>
+
+<p>Over opdeling 1 schrijft hij: “the format of the line storage in core must be used by all of the programs.” Over opdeling 2: “Knowledge of the exact way that the lines are stored is entirely hidden from all but module 1.”<span class="sidenote">Parnas, p. 1055.</span></p>
+
+<h2>Het tegendeel: information leakage</h2>
+
+<p>Als dezelfde ontwerpbeslissing in meer dan één module zit, heet dat <strong>information leakage</strong>. Ousterhout: “Implementation details exposed, other classes depend on them.” Het gevolg: verandert de beslissing, dan moeten al die modules tegelijk mee. Vergeet je er één, dan heb je een bug.</p>
+
+<p>Leakage hoeft niet zichtbaar te zijn in een interface. Twee modules die elkaar nooit aanroepen, maar allebei het formaat van hetzelfde bestand kennen, lekken net zo goed: verander het formaat, en beide moeten mee.</p>
+
+<h3>Valkuil: snijden op volgorde in de tijd</h3>
+
+<p>De meest natuurlijke manier om code op te delen is in stappen: eerst inlezen, dan verwerken, dan wegschrijven. Precies daarvoor waarschuwt Parnas: “the order in time in which processing is expected to take place should not be used in making the decomposition into modules.”<span class="sidenote">Parnas, p. 1057.</span></p>
+
+<p>Ousterhout zag dit bij zijn studenten in een webserver-project: “HTTP request gets processed twice: one class reads it in, puts it in a string; then another class parses it.”<span class="sidenote">Ousterhout, CS190 Modular Design, onder <em>When to bring things together</em>.</span> Om te weten waar een request ophoudt, moet de leesclass al het HTTP-formaat kennen. Die kennis zit dus in beide classes. Zijn advies: “when you see information leakage, see if you can pull the code together.”</p>
+
+<h2>Een lek in pac_man</h2>
+
+<p>De beslissing <strong>“de highscore-lijst heeft 10 plekken”</strong> staat op drie plekken:</p>
+
+<pre><code><span class="label">src/models/schemas.py:438 · ScoreSchema.add_score</span>self.top_scores = self.top_scores[:10]
+
+<span class="label">src/storage/repositories.py:469 · ScoreRepository.is_high_score</span>len(scores.top_scores) &lt; 10 or score &gt; scores.top_scores[-1].score
+
+<span class="label">src/ui/theme.py:64</span>HS_MAX_ROWS = 10  # how many entries the table shows</code></pre>
+
+<p>Stel, je maakt er een top 20 van en past alleen <code>ScoreSchema</code> aan. Er staan 12 scores in de lijst, dus er is nog plek. Toch weigert <code>is_high_score</code> een score die lager is dan nummer 12, want <code>12 &lt; 10</code> is onwaar. Geen crash, gewoon stilletjes fout gedrag. Dat is het typische gevolg van een lek.</p>
+
+<p>De oplossing volgens Parnas: kies één module die het geheim bewaart. Hier ligt <code>ScoreSchema</code> voor de hand, want die kapt de lijst al af. Geef haar een methode die de vraag beantwoordt, zodat niemand anders het getal hoeft te kennen:</p>
+
+<pre><code><span class="label">Het geheim op één plek</span>class ScoreSchema(BaseModel):
+    MAX_ENTRIES: ClassVar[int] = 10
+
+    def qualifies(self, score: int) -&gt; bool:
+        """Returns True if the score would make the list."""
+        return (len(self.top_scores) &lt; self.MAX_ENTRIES
+                or score &gt; self.top_scores[-1].score)</code></pre>
+
+<p><strong>Verdiepingsvraag:</strong> moet <code>HS_MAX_ROWS</code> in <code>theme.py</code> dan ook naar <code>ScoreSchema.MAX_ENTRIES</code> wijzen? <em>Niet per se.</em> Hetzelfde getal is niet altijd dezelfde beslissing. “Hoeveel scores bewaren we” is een spelregel; “hoeveel rijen passen op het scherm” is een layoutkeuze. De toets is: <strong>als de ene verandert, moet de andere dan mee?</strong> Bewaar je 20 scores maar passen er maar 10 op het scherm, dan is 10 rijen tonen prima. Twee verschillende beslissingen mogen toevallig hetzelfde getal hebben.</p>
+
+<h2>Hetzelfde in C# (viiz.nl)</h2>
+
+<div class="side-by-side">
+<pre><code><span class="label">Lek: 21% btw op twee plekken</span>// OrderController.cs
+var total = order.Subtotal * 1.21m;
+
+// Invoice.razor
+&lt;p&gt;Btw: @(order.Subtotal * 0.21m)&lt;/p&gt;</code></pre>
+<pre><code><span class="label">Geheim: Order kent het tarief</span>// Order.cs
+public decimal Vat =&gt; Subtotal * 0.21m;
+public decimal Total =&gt; Subtotal + Vat;
+
+// Invoice.razor
+&lt;p&gt;Btw: @order.Vat&lt;/p&gt;</code></pre>
+</div>
+
+<p>Van C# naar Python: <code>1.21m</code> is een <code>decimal</code>-getal, in Python <code>Decimal("1.21")</code>. <code>@(...)</code> in een Razor-pagina werkt als <code>{...}</code> in een f-string. <code>public decimal Vat =&gt; ...</code> is een property, in Python een <code>@property</code> die het bedrag teruggeeft. Rechts kent alleen <code>Order</code> het tarief. Gaat de btw naar 22%, dan pas je één regel aan.</p>
+
+<h2>Oefenen</h2>
+
+<div class="quiz">
+  <p class="question">1. Wat is volgens Parnas het criterium om een systeem in modules op te delen?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Elke module verbergt een beslissing die kan veranderen</button><div class="explain">Juist: “begin with a list of … design decisions which are likely to change. Each module is then designed to hide such a decision.”</div></li>
+    <li><button class="option">Elke module is één stap in het stroomschema</button><div class="explain">Dat is opdeling 1, die Parnas juist afraadt: dan moet bij een verandering vaak elke module mee.</div></li>
+    <li><button class="option">Elke module heeft minder dan tweehonderd regels code</button><div class="explain">Parnas zegt niets over regels tellen. Het gaat om welke kennis een module verbergt.</div></li>
+    <li><button class="option">Elke module wordt door één vast team gebouwd</button><div class="explain">Parallel werken is een voordeel van goede modules, maar niet het criterium om ze te snijden.</div></li>
+  </ul>
+</div>
+
+<div class="quiz">
+  <p class="question">2. Wat is information leakage?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Dezelfde ontwerpbeslissing zit in meer dan één module</button><div class="explain">Juist: verandert die beslissing, dan moeten al die modules tegelijk mee.</div></li>
+    <li><button class="option">Een module heeft meer publieke methodes dan nodig</button><div class="explain">Dat maakt een module ondiep (les 1), maar het is nog geen lek. Een lek gaat over gedeelde kennis.</div></li>
+    <li><button class="option">Een module logt gevoelige gegevens naar een bestand</button><div class="explain">Dat is een beveiligingslek. Bij information leakage lekt een ontwerpbeslissing, geen data.</div></li>
+    <li><button class="option">Een module roept te veel andere modules aan</button><div class="explain">Veel aanroepen kan prima zonder lek. Het gaat erom of meerdere modules dezelfde beslissing kennen.</div></li>
+  </ul>
+</div>
+
+<div class="quiz">
+  <p class="question">3. Wat zegt Parnas over de volgorde waarin het programma dingen doet?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Gebruik die niet als basis voor je modules</button><div class="explain">Juist: “the order in time … should not be used in making the decomposition into modules.”</div></li>
+    <li><button class="option">Maak voor elke stap daarin precies één module</button><div class="explain">Dat is de stroomschema-aanpak die hij afraadt.</div></li>
+    <li><button class="option">Leg die vast in elke interface tussen modules</button><div class="explain">Dan lekt de volgorde naar elke module. Hij raadt aan volgorde juist binnen één module te verbergen.</div></li>
+    <li><button class="option">Laat één aparte module die volgorde altijd bewaken</button><div class="explain">Beide opdelingen hebben een Master Control-module. Dat is dus niet wat het verschil maakt.</div></li>
+  </ul>
+</div>
+
+<div class="quiz">
+  <p class="question">4. Je maakt van de top 10 een top 20, maar past alleen <code>ScoreSchema</code> aan. Wat gebeurt er?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Scores die de lijst halen, worden toch geweigerd</button><div class="explain">Juist: <code>is_high_score</code> gebruikt nog <code>&lt; 10</code>, dus bij 12 scores moet je nummer 12 verslaan terwijl er nog plek is.</div></li>
+    <li><button class="option">Het spel crasht bij het laden van scores</button><div class="explain">Een lijst van 20 is gewoon geldige data. Het lek geeft fout gedrag, geen crash.</div></li>
+    <li><button class="option">Alles werkt, want ScoreSchema bewaart de hele lijst</button><div class="explain">Het bewaren werkt, maar de beslissing “10 plekken” zit ook in <code>is_high_score</code>.</div></li>
+    <li><button class="option">Het bestand wordt als kapot gezien en gebackupt</button><div class="explain">De validatie controleert het aantal niet, dus het bestand blijft geldig.</div></li>
+  </ul>
+</div>
+
+<div class="quiz">
+  <p class="question">5. Het btw-tarief staat in een controller én in een Razor-pagina. Wat is de information-hiding-oplossing?</p>
+  <ul class="options">
+    <li><button class="option" data-correct>Laat Order zelf de btw berekenen en teruggeven</button><div class="explain">Juist: dan bewaart één module het geheim (tarief én formule) en vragen de anderen alleen om de uitkomst.</div></li>
+    <li><button class="option">Zet bij beide plekken een commentaar over btw</button><div class="explain">Het commentaar herinnert je eraan, maar de beslissing zit nog steeds op twee plekken.</div></li>
+    <li><button class="option">Zoek en vervang alle 1.21 in de code</button><div class="explain">Dat werkt tot iemand 0.21 schrijft, of 21 / 100. Het lek blijft.</div></li>
+    <li><button class="option">Maak een BtwService die alleen het getal doorgeeft</button><div class="explain">Dan weet nog steeds elke aanroeper hoe je btw uitrekent. Alleen het getal is verstopt, de formule lekt.</div></li>
+  </ul>
+</div>
+
+<p class="quiz-score"></p>
+
+<h3>In je eigen code</h3>
+
+<div class="task">
+  <p>Neem in <code>pac_man</code> een tweede beslissing onder de loep: <strong>“de highscore-lijst is van hoog naar laag gesorteerd.”</strong></p>
+  <ol>
+    <li>Zoek alle plekken in <code>src/</code> die deze beslissing kennen. Let op twee soorten: code die de lijst <em>sorteert</em>, en code die <em>ervan uitgaat</em> dat hij gesorteerd is. (Tip: <code>grep -rn "top_scores" src</code>.)</li>
+    <li>Wat gaat er mis als iemand <code>ScoreSchema.add_score</code> verandert zodat hij niet meer sorteert?</li>
+    <li>Welke module zou dit geheim moeten bewaren, en wat zou ze aanbieden zodat de rest het niet meer hoeft te weten?</li>
+  </ol>
+  <p>Parnas schreef hierover iets verrassends: in zijn eigen opdeling 2 vond hij achteraf een fout. Lees de alinea <em>Improvement in Circular Shift Module</em> (p. 1056). Daar gaat het ook over een volgorde die meer prijsgaf dan nodig.</p>
+  <p>Stuur je antwoorden naar je agent in de terminal.</p>
+</div>
+
+<div class="callout source">
+  <span class="callout-title">Primaire bron</span>
+  Parnas, <a href="https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf"><em>On the Criteria To Be Used in Decomposing Systems into Modules</em></a> (1972, 6 pagina’s). Begin bij <em>Comparison of the Two Modularizations</em> (p. 1055) en lees tot het eind van <em>The Criteria</em>; de conclusie op p. 1058 is één alinea. Het Engels is ouderwets (“core” is werkgeheugen), maar het argument is helder. Daarna: Ousterhouts <a href="https://web.stanford.edu/~ouster/cgi-bin/cs190-spring16/lecture.php?topic=modularDesign">CS190 Modular Design</a>, het stuk over information hiding.
+</div>
+
+<div class="callout ask">
+  <span class="callout-title">Vragen?</span>
+  Twijfel je of twee stukken code dezelfde beslissing kennen, of waar een geheim thuishoort? Vraag het je agent. Die is je docent en kan meekijken in je code.
+</div>
+
+<nav class="lesson-nav">
+  <a href="0001-diepe-modules.html">← Les 1 · Diepe modules</a>
+  <a href="../reference/information-hiding.html">Naslag: Information hiding</a>
+  <a href="0003-samen-of-apart.html">Les 3 · Samen of apart →</a>
+</nav>
+
+</main>
+</body>
+</html>
